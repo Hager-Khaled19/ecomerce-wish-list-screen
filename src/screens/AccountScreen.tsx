@@ -13,10 +13,12 @@ import { colors } from '../theme/colors';
 import { auth } from '../firebase/config';
 import { logoutUser } from '../services/authService';
 
-export default function AccountScreen({ navigation }) {
+type Form = { name: string; phone: string; address: string };
+
+export default function AccountScreen({ navigation }: any) {
   const user = auth.currentUser;
   const key = `profile_${user?.uid}`;
-  const [form, setForm] = useState({
+  const [form, setForm] = useState<Form>({
     name: user?.displayName ?? '',
     phone: '',
     address: '',
@@ -24,7 +26,11 @@ export default function AccountScreen({ navigation }) {
 
   useEffect(() => {
     AsyncStorage.getItem(key)
-      .then(saved => saved && setForm(JSON.parse(saved)))
+      .then(saved => {
+        if (saved) {
+          setForm(JSON.parse(saved));
+        }
+      })
       .catch(console.warn);
   }, [key]);
 
@@ -32,7 +38,7 @@ export default function AccountScreen({ navigation }) {
     try {
       await AsyncStorage.setItem(key, JSON.stringify(form));
       Alert.alert('تم', 'البيانات اتحفظت');
-    } catch (e) {
+    } catch (e: any) {
       Alert.alert('خطأ', e.message);
     }
   };
@@ -42,7 +48,7 @@ export default function AccountScreen({ navigation }) {
     navigation.getParent()?.reset({ index: 0, routes: [{ name: 'SignIn' }] });
   };
 
-  const field = (label, name) => (
+  const field = (label: string, name: keyof Form) => (
     <>
       <Text style={styles.label}>{label}</Text>
       <TextInput

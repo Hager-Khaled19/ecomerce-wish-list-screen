@@ -13,7 +13,7 @@ import {
 import { colors } from '../theme/colors';
 import { registerUser } from '../services/authService';
 
-export default function SignUpScreen({ navigation }) {
+export default function SignUpScreen({ navigation }: any) {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -36,7 +36,7 @@ export default function SignUpScreen({ navigation }) {
       await registerUser({ fullName, email, password, phone });
       Alert.alert('تم بنجاح', 'تم إنشاء الحساب وتسجيل الدخول');
       navigation.replace('MainTabs');
-    } catch (error) {
+    } catch (error: any) {
       Alert.alert('خطأ في التسجيل', error.message || 'تعذر إنشاء الحساب');
     } finally {
       setLoading(false);
@@ -45,7 +45,7 @@ export default function SignUpScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.primary} />
+      <StatusBar barStyle="light-content" />
 
       <Image
         source={require('../assets/images/logo_white.png')}

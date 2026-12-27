@@ -8,7 +8,10 @@ import { auth } from '../firebase/config';
 import { request } from '../core/apiClient';
 import { session } from '../core/session';
 
-const FIREBASE_MESSAGES = {
+type Credentials = { email: string; password: string };
+type RegisterData = Credentials & { fullName: string; phone: string };
+
+const FIREBASE_MESSAGES: Record<string, string> = {
   'auth/invalid-credential': 'الإيميل أو الباسورد غلط',
   'auth/invalid-email': 'صيغة الإيميل غلط',
   'auth/email-already-in-use': 'الإيميل مستخدم قبل كده',
@@ -17,18 +20,23 @@ const FIREBASE_MESSAGES = {
   'auth/too-many-requests': 'محاولات كتير، استنى شوية',
 };
 
-const readable = error =>
+const readable = (error: any) =>
   new Error(FIREBASE_MESSAGES[error.code] || error.message);
 
-async function routeSignIn(email, password) {
-  const data = await request('/auth/signin', {
+async function routeSignIn(email: string, password: string) {
+  const data = await request<{ token: string }>('/auth/signin', {
     method: 'POST',
     body: { email, password },
   });
   await session.saveToken(data.token);
 }
 
-export async function registerUser({ fullName, email, password, phone }) {
+export async function registerUser({
+  fullName,
+  email,
+  password,
+  phone,
+}: RegisterData) {
   const mail = email.trim();
   const name = fullName.trim();
   try {
@@ -36,7 +44,7 @@ export async function registerUser({ fullName, email, password, phone }) {
       method: 'POST',
       body: { name, email: mail, password, rePassword: password, phone },
     });
-  } catch (error) {
+  } catch (error: any) {
     if (!/already exists/i.test(error.message)) {
       throw error;
     }
@@ -47,7 +55,7 @@ export async function registerUser({ fullName, email, password, phone }) {
     const { user } = await createUserWithEmailAndPassword(auth, mail, password);
     await updateProfile(user, { displayName: name });
     return user;
-  } catch (error) {
+  } catch (error: any) {
     if (error.code !== 'auth/email-already-in-use') {
       throw readable(error);
     }
@@ -55,7 +63,7 @@ export async function registerUser({ fullName, email, password, phone }) {
   }
 }
 
-export async function loginUser({ email, password }) {
+export async function loginUser({ email, password }: Credentials) {
   const mail = email.trim();
   let user;
   try {
@@ -65,7 +73,7 @@ export async function loginUser({ email, password }) {
   }
   try {
     await routeSignIn(mail, password);
-  } catch (error) {
+  } catch (error: any) {
     await signOut(auth);
     throw error.type === 'unauthorized'
       ? new Error('الحساب ده مش موجود على Route، اعمله من Create Account')

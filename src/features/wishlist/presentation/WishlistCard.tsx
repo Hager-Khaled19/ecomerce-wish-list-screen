@@ -1,20 +1,50 @@
 import React from 'react';
-import { View, Text, Image, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native';
-import { colors } from '../../../theme/colors';
+import {
+  View,
+  Text,
+  Image,
+  TouchableOpacity,
+  ActivityIndicator,
+  StyleSheet,
+} from 'react-native';
+import { colors } from '../../../theme/colors.ts';
+import type { WishlistItem } from '../domain/usecases';
 
-export default function WishlistCard({ item, busy, onRemove, onAddToCart }) {
+type Props = {
+  item: WishlistItem;
+  busy: boolean;
+  onRemove: () => void;
+  onAddToCart: () => void;
+};
+
+export default function WishlistCard({
+  item,
+  busy,
+  onRemove,
+  onAddToCart,
+}: Props) {
   return (
     <View style={styles.card}>
       <Image source={{ uri: item.image }} style={styles.image} />
       <View style={styles.info}>
-        <Text style={styles.title} numberOfLines={1}>{item.title}</Text>
-        <Text style={styles.category} numberOfLines={1}>{item.category}</Text>
+        <Text style={styles.title} numberOfLines={1}>
+          {item.title}
+        </Text>
+        <Text style={styles.category} numberOfLines={1}>
+          {item.category}
+        </Text>
         <View style={styles.row}>
           <View style={styles.prices}>
             <Text style={styles.price}>EGP {item.price}</Text>
-            {item.oldPrice && <Text style={styles.oldPrice}>EGP {item.oldPrice}</Text>}
+            {item.oldPrice ? (
+              <Text style={styles.oldPrice}>EGP {item.oldPrice}</Text>
+            ) : null}
           </View>
-          <TouchableOpacity style={styles.button} onPress={onAddToCart} disabled={busy}>
+          <TouchableOpacity
+            style={styles.button}
+            onPress={onAddToCart}
+            disabled={busy}
+          >
             {busy ? (
               <ActivityIndicator size="small" color={colors.white} />
             ) : (
@@ -48,12 +78,25 @@ const styles = StyleSheet.create({
   },
   image: { width: 112, height: '100%', backgroundColor: colors.surface },
   info: { flex: 1, padding: 10, justifyContent: 'space-between' },
-  title: { color: colors.textPrimary, fontSize: 16, fontWeight: '600', marginRight: 36 },
+  title: {
+    color: colors.textPrimary,
+    fontSize: 16,
+    fontWeight: '600',
+    marginRight: 36,
+  },
   category: { color: colors.textSecondary, fontSize: 13 },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
   prices: { flexShrink: 1 },
   price: { color: colors.textPrimary, fontSize: 16, fontWeight: '600' },
-  oldPrice: { color: colors.textSecondary, fontSize: 11, textDecorationLine: 'line-through' },
+  oldPrice: {
+    color: colors.textSecondary,
+    fontSize: 11,
+    textDecorationLine: 'line-through',
+  },
   button: {
     backgroundColor: colors.primary,
     borderRadius: 18,

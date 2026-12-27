@@ -1,4 +1,7 @@
-const toItem = product => ({
+import type { WishlistItem, WishlistRepository } from '../domain/usecases';
+import type { ProductDto, wishlistApi } from './wishlistApi';
+
+const toItem = (product: ProductDto): WishlistItem => ({
   id: product._id,
   title: product.title,
   image: product.imageCover,
@@ -7,7 +10,9 @@ const toItem = product => ({
   oldPrice: product.priceAfterDiscount ? product.price : null,
 });
 
-export const createWishlistRepository = api => ({
+export const createWishlistRepository = (
+  api: typeof wishlistApi,
+): WishlistRepository => ({
   async getItems() {
     const { data } = await api.get();
     return (data ?? []).filter(Boolean).map(toItem);

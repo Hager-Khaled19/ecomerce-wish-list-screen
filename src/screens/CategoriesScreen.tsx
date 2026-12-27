@@ -11,8 +11,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../theme/colors';
 import { Header, Status } from '../components/Common';
 import { catalogApi, useRemote } from '../features/catalog/catalog';
+import type { Subcategory } from '../features/catalog/catalog';
 
-export default function CategoriesScreen({ route, navigation }) {
+export default function CategoriesScreen({ route, navigation }: any) {
   const [query, setQuery] = useState('');
   const categories = useRemote(catalogApi.categories);
   const selected =
@@ -20,7 +21,8 @@ export default function CategoriesScreen({ route, navigation }) {
     categories.data?.[0];
   const id = selected?._id;
   const load = useCallback(
-    async () => (id ? catalogApi.subcategories(id) : []),
+    async (): Promise<Subcategory[]> =>
+      id ? catalogApi.subcategories(id) : [],
     [id],
   );
   const subs = useRemote(load);
@@ -33,7 +35,7 @@ export default function CategoriesScreen({ route, navigation }) {
       ) : (
         <View style={styles.body}>
           <ScrollView style={styles.side}>
-            {categories.data.map(c => (
+            {categories.data?.map(c => (
               <TouchableOpacity
                 key={c._id}
                 style={[styles.item, c._id === id && styles.active]}

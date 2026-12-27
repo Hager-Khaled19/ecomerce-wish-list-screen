@@ -10,14 +10,23 @@ import {
   StatusBar,
   StyleSheet,
 } from 'react-native';
+import type { ListRenderItem } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
-import { colors } from '../../../theme/colors';
-import { logoutUser } from '../../../services/authService';
+import { colors } from '../../../theme/colors.ts';
+import { logoutUser } from '../../../services/authService.ts';
+import type { WishlistItem } from '../domain/usecases';
 import { useWishlist } from './useWishlist';
 import WishlistCard from './WishlistCard';
 
-export default function WishlistScreen({ navigation }) {
+type Props = { navigation: any };
+type StateProps = {
+  text: string;
+  action?: string | null;
+  onPress?: () => void;
+};
+
+export default function WishlistScreen({ navigation }: Props) {
   const [query, setQuery] = useState('');
 
   const onSessionExpired = useCallback(async () => {
@@ -38,8 +47,7 @@ export default function WishlistScreen({ navigation }) {
     item.title.toLowerCase().includes(query.trim().toLowerCase()),
   );
 
-  /** @type {import('react-native').ListRenderItem<any>} */
-  const renderItem = ({ item }) => (
+  const renderItem: ListRenderItem<WishlistItem> = ({ item }) => (
     <WishlistCard
       item={item}
       busy={wishlist.busyIds.includes(item.id)}
@@ -68,7 +76,7 @@ export default function WishlistScreen({ navigation }) {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <StatusBar barStyle="dark-content" backgroundColor={colors.white} />
+      <StatusBar barStyle="dark-content" />
       <Image
         source={require('../../../assets/images/logo_blue.png')}
         style={styles.logo}
@@ -115,7 +123,7 @@ export default function WishlistScreen({ navigation }) {
   );
 }
 
-function State({ text, action = null, onPress = undefined }) {
+function State({ text, action = null, onPress }: StateProps) {
   return (
     <View style={styles.state}>
       <Text style={styles.stateText}>{text}</Text>

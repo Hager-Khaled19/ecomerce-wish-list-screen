@@ -1,20 +1,23 @@
 import { useCallback, useState } from 'react';
 import { Alert } from 'react-native';
 import { wishlistUseCases } from '../di';
+import type { WishlistItem } from '../domain/usecases';
+import type { AppError } from '../../../core/errors';
 
-export function useWishlist(onSessionExpired) {
-  const [items, setItems] = useState([]);
+export function useWishlist(onSessionExpired: () => void) {
+  const [items, setItems] = useState<WishlistItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState(null);
-  const [busyIds, setBusyIds] = useState([]);
+  const [error, setError] = useState<string | null>(null);
+  const [busyIds, setBusyIds] = useState<string[]>([]);
 
   const handle = useCallback(
-    (err, title = null) => {
-      if (err.type === 'unauthorized') {
+    (err: unknown, title: string | null = null) => {
+      const e = err as AppError;
+      if (e.type === 'unauthorized') {
         onSessionExpired();
       } else if (title) {
-        Alert.alert(title, err.message);
+        Alert.alert(title, e.message);
       }
     },
     [onSessionExpired],
@@ -25,7 +28,7 @@ export function useWishlist(onSessionExpired) {
       setItems(await wishlistUseCases.getWishlist());
       setError(null);
     } catch (err) {
-      setError(err.message);
+      setError((err as AppError).message);
       handle(err);
     } finally {
       setLoading(false);
@@ -43,7 +46,8 @@ export function useWishlist(onSessionExpired) {
     return load();
   };
 
-  const remove = async item => {
+  // بنشيل المنتج فوراً، ولو الطلب فشل بنرجعه مكانه
+  const remove = async (item: WishlistItem) => {
     const index = items.findIndex(i => i.id === item.id);
     setItems(list => list.filter(i => i.id !== item.id));
     try {
@@ -54,7 +58,7 @@ export function useWishlist(onSessionExpired) {
     }
   };
 
-  const addToCart = async item => {
+  const addToCart = async (item: WishlistItem) => {
     setBusyIds(ids => [...ids, item.id]);
     try {
       await wishlistUseCases.addToCart(item.id);
@@ -77,7 +81,16 @@ export function useWishlist(onSessionExpired) {
   };
 
   return {
-    items, loading, refreshing, error, busyIds,
-    load, refresh, retry, remove, addToCart, addSamples,
+    items,
+    loading,
+    refreshing,
+    error,
+    busyIds,
+    load,
+    refresh,
+    retry,
+    remove,
+    addToCart,
+    addSamples,
   };
 }

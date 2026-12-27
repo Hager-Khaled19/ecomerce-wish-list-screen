@@ -8,9 +8,19 @@ import {
   ActivityIndicator,
   StyleSheet,
 } from 'react-native';
-import { colors } from '../theme/colors';
+import { colors } from '../theme/colors.ts';
 
-export function Header({ value, onChange }) {
+type HeaderProps = {
+  value: string;
+  onChange: (text: string) => void;
+};
+
+type StatusProps = {
+  error: string | null;
+  retry: () => void;
+};
+
+export function Header({ value, onChange }: HeaderProps) {
   return (
     <View style={styles.header}>
       <Image
@@ -41,7 +51,7 @@ export function Header({ value, onChange }) {
   );
 }
 
-export function Status({ error, retry }) {
+export function Status({ error, retry }: StatusProps) {
   if (!error) {
     return <ActivityIndicator style={styles.status} color={colors.primary} />;
   }

@@ -1,22 +1,25 @@
 import React from 'react';
 import { Image, StyleSheet } from 'react-native';
+import type { ImageSourcePropType } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { colors } from '../theme/colors';
 
-import SplashScreen from '../screens/SplashScreen';
-import SignInScreen from '../screens/SignInScreen';
-import SignUpScreen from '../screens/SignUpScreen';
-import HomeScreen from '../screens/HomeScreen';
-import CategoriesScreen from '../screens/CategoriesScreen';
-import AccountScreen from '../screens/AccountScreen';
+import SplashScreen from '../screens/SplashScreen.tsx';
+import SignInScreen from '../screens/SignInScreen.tsx';
+import SignUpScreen from '../screens/SignUpScreen.tsx';
+import HomeScreen from '../screens/HomeScreen.tsx';
+import CategoriesScreen from '../screens/CategoriesScreen.tsx';
+import AccountScreen from '../screens/AccountScreen.tsx';
 import WishlistScreen from '../features/wishlist/presentation/WishlistScreen';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
-const tabIcons = {
+type TabIcon = { active: ImageSourcePropType; inactive: ImageSourcePropType };
+
+const tabIcons: Record<string, TabIcon> = {
   Home: {
     active: require('../assets/icons/home_active.png'),
     inactive: require('../assets/icons/home_inactive.png'),
@@ -35,7 +38,7 @@ const tabIcons = {
   },
 };
 
-function renderTabIcon(routeName, focused) {
+function renderTabIcon(routeName: string, focused: boolean) {
   const source = focused
     ? tabIcons[routeName].active
     : tabIcons[routeName].inactive;

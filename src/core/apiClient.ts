@@ -4,11 +4,19 @@ import { session } from './session';
 const BASE_URL = 'https://ecommerce.routemisr.com/api/v1';
 const TIMEOUT = 15000;
 
-export async function request(
-  path,
-  { method = 'GET', body, auth = false } = {},
-) {
-  const headers = { 'Content-Type': 'application/json' };
+type Options = {
+  method?: 'GET' | 'POST' | 'DELETE';
+  body?: object;
+  auth?: boolean;
+};
+
+export async function request<T = any>(
+  path: string,
+  { method = 'GET', body, auth = false }: Options = {},
+): Promise<T> {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+  };
   if (auth) {
     const token = await session.getToken();
     if (!token) {
@@ -19,8 +27,8 @@ export async function request(
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT);
-  let response;
-  let data;
+  let response: Response;
+  let data: any;
   try {
     response = await fetch(BASE_URL + path, {
       method,
@@ -30,7 +38,7 @@ export async function request(
     });
     data = await response.json().catch(() => null);
   } catch (error) {
-    throw error.name === 'AbortError'
+    throw (error as Error).name === 'AbortError'
       ? new AppError('timeout', 'السيرفر اتأخر في الرد، حاول تاني')
       : new AppError('network', 'مفيش اتصال بالإنترنت');
   } finally {
@@ -38,7 +46,7 @@ export async function request(
   }
 
   if (!response.ok) {
-    const message = data?.errors?.msg || data?.message;
+    const message: string | undefined = data?.errors?.msg || data?.message;
     if (response.status === 401) {
       throw new AppError('unauthorized', message || 'انتهت الجلسة');
     }
@@ -50,5 +58,5 @@ export async function request(
   if (!data) {
     throw new AppError('server', 'رد غير متوقع من السيرفر');
   }
-  return data;
+  return data as T;
 }

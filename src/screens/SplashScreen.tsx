@@ -5,7 +5,7 @@ import { colors } from '../theme/colors';
 import { auth } from '../firebase/config';
 import { session } from '../core/session';
 
-export default function SplashScreen({ navigation }) {
+export default function SplashScreen({ navigation }: any) {
   useEffect(() => {
     const timer = setTimeout(async () => {
       await auth.authStateReady();
@@ -18,11 +18,7 @@ export default function SplashScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
-      <StatusBar
-        translucent
-        barStyle="light-content"
-        backgroundColor="transparent"
-      />
+      <StatusBar barStyle="light-content" />
 
       <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
         <Defs>
